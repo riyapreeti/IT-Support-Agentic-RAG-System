@@ -1,0 +1,62 @@
+
+# =========================
+# Environment
+# =========================
+.env
+.env.*
+!.env.example
+
+# Virtual Environments
+venv/
+.venv/
+env/
+ragenv/
+
+# =========================
+# Python
+# =========================
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# =========================
+# Runtime Databases
+# =========================
+data/audit.db
+data/checkpoints.db
+checkpoints/
+*.sqlite
+*.sqlite3
+
+# =========================
+# Generated RAG Data
+# =========================
+# Uncomment if regenerated from sample_kb
+# data/bm25_corpus.jsonl
+
+# =========================
+# Logs and Temporary Files
+# =========================
+*.log
+logs/
+temp/
+tmp/
+*.tmp
+
+# =========================
+# IDE and OS
+# =========================
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# =========================
+# Project Utilities
+# =========================
+project_structure.txt
+data/sample_kb
