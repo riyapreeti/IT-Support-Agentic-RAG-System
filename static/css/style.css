@@ -10,9 +10,10 @@ body {
 }
 
 .shell {
-    min-height: 100vh;
-    display: grid;
-    grid-template-columns: 270px 1fr 310px
+    display: grid; 
+    height: 100vh;                                /* was min-height: 100vh */
+    grid-template-columns: 220px 1fr 280px;       /* was 270px 1fr 310px */
+    overflow: hidden;
 }
 
 .sidebar,
@@ -33,7 +34,9 @@ body {
 
 .trace-panel {
     border-width: 0 0 0 1px;
-    padding: 26px
+    padding: 20px;
+    height: 100vh;
+    overflow-y: auto;
 }
 
 .brand-badge {
@@ -89,10 +92,13 @@ body {
 }
 
 .main {
+    /* keep existing rules, add: */
     display: flex;
     flex-direction: column;
-    min-width: 0;
-    background: radial-gradient(circle at top, #141b26 0, #0a0d12 44%)
+    min-width: 20px;
+    background: radial-gradient(circle at top, #141b26 0, #0a0d12 44%);
+    min-height: 0;
+    overflow: hidden;
 }
 
 .topbar {
@@ -124,8 +130,9 @@ body {
 
 .chat-area {
     flex: 1;
-    padding: 36px 7%;
-    overflow: auto
+    min-height: 0;          /* add */
+    padding: 28px 4%;       /* was 36px 7% */
+    overflow: auto;
 }
 
 .message {
@@ -155,7 +162,7 @@ body {
 }
 
 .bubble {
-    max-width: 760px;
+    max-width: min(1000px, 88%);
     background: #141b24;
     border: 1px solid #243041;
     border-radius: 16px;
@@ -195,7 +202,7 @@ body {
 }
 
 .composer-wrap {
-    padding: 0 7% 30px
+    padding: 0 4% 24px;     /* was 0 7% 30px */
 }
 
 .examples {
@@ -350,11 +357,10 @@ body {
 
 @media(max-width:1050px) {
     .shell {
-        grid-template-columns: 220px 1fr
+        grid-template-columns: 200px 1fr 240px;   /* keep trace visible */
     }
-
     .trace-panel {
-        display: none
+        display: block;                           /* was display: none */
     }
 }
 
@@ -381,3 +387,5 @@ body {
         padding-right: 15px
     }
 }
+
+body { outline: 5px solid red; }

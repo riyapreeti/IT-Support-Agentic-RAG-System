@@ -13,9 +13,17 @@ langchain-text-splitters
 langchain-huggingface
 sentence-transformers
 langchain-groq
+langchain-google-genai
 
 pinecone
 
 pypdf
 python-docx
 python-dotenv
+
+# hybrid search
+rank-bm25
+
+ragas
+nemoguardrails
+langsmith

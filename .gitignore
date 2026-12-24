@@ -60,3 +60,31 @@ desktop.ini
 # =========================
 project_structure.txt
 data/sample_kb
+data/
+evaluation/dataset.jsonl
+evaluation/dataset copy.jsonl
+evaluation/ragas_results_5.csv
+
+# LangSmith / tracing
+.langsmith/
+langsmith/
+
+# Evaluation generated outputs
+evaluation/results/
+evaluation/reports/
+
+# Model and embedding caches
+.cache/
+huggingface_cache/
+
+# Coverage
+.coverage
+htmlcov/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

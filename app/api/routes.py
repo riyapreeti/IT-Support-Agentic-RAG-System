@@ -6,6 +6,8 @@ from app.rag.workflow import ask
 from app.rag.vectorstore import add_documents 
 from app.services.ingestion import load_file, chunk_documents, SUPPORTED
 from app.services.audit import write_audit
+# from app.guardrails.nemo_guard import check_user_input
+from app.evaluation.llm_judge import judge_answer
 
 router = APIRouter(prefix="/api")
 settings = get_settings()
@@ -19,23 +21,97 @@ def health():
     return {"status": "ok", "service": settings.app_name}
 
 
+
 @router.post("/chat")
 def chat(payload: ChatRequest):
+
     try:
+
+        # # ----------------------------------
+        # # 1. INPUT GUARDRAIL
+        # # ----------------------------------
+
+        # guardrail = check_user_input(
+        #     payload.question
+        # )
+
+        # if guardrail["blocked"]:
+
+        #     trace = [
+        #         "NeMo Guardrails → Prompt injection blocked"
+        #     ]
+
+        #     write_audit(
+        #         payload.question,
+        #         "guardrail_blocked",
+        #         trace
+        #     )
+
+        #     return {
+        #         "answer": (
+        #             "Your request was blocked by the "
+        #             "input security guardrail."
+        #         ),
+        #         "source_used": "guardrail_blocked",
+        #         "trace": trace,
+        #         "citations": [],
+        #         "rewritten_query": payload.question,
+        #         "quality_judgement": {
+        #             "status": "skipped"
+        #         }
+        #     }
+
+        # ----------------------------------
+        # 2. EXECUTE AGENTIC RAG
+        # ----------------------------------
+
         result = ask(payload.question)
-        write_audit(payload.question, result["source_used"], result.get("trace", []))
+
+        # ----------------------------------
+        # 3. LLM AS A JUDGE
+        # ----------------------------------
+
+        judgement = judge_answer(
+            question=payload.question,
+            answer=result["answer"],
+            agent_results=result.get("agent_results", [])
+        )
+
+        trace = result.get("trace", [])
+
+        trace.append(
+            f"LLM Judge → {judgement['status'].upper()}"
+        )
+
+        # ----------------------------------
+        # 4. AUDIT
+        # ----------------------------------
+
+        write_audit(
+            payload.question,
+            result["source_used"],
+            trace
+        )
 
         return {
             "answer": result["answer"],
             "source_used": result["source_used"],
-            "trace": result.get("trace", []),
+            "trace": trace,
             "citations": result.get("citations", []),
-            "rewritten_query": result.get("current_query", payload.question),
-
+            "rewritten_query": result.get(
+                "current_query",
+                payload.question
+            ),
+            "quality_judgement": judgement
         }
 
     except Exception as exc:
-        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+        raise HTTPException(
+            status_code=500,
+            detail=str(exc)
+        ) from exc
+
 
 
 

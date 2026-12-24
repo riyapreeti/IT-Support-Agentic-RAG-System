@@ -1,0 +1,10 @@
+ragenv/
+.ragenv/
+.git/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+uploads/
+data/
+*.db

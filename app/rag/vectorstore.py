@@ -83,11 +83,61 @@ def get_vectorstore():
     return _vectorstore
 
 
-def get_retriever():
-    return get_vectorstore().as_retriever(
-        search_kwargs={"k": settings.top_k}
-    )
+# def get_retriever():
+#     return get_vectorstore().as_retriever(
+#         search_kwargs={"k": settings.top_k}
+#     )
+
+# def add_documents(chunks):
+#     store = get_vectorstore()
+#     return store.add_documents(chunks)
+
+# hybrid retrive
+def save_bm25_corpus(chunks):
+    """
+    Persist document chunks locally for BM25 retrieval.
+    """
+
+    path = Path(settings.bm25_corpus_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    existing = []
+
+    if path.exists():
+        with open(path, "r", encoding="utf-8") as f:
+            existing = json.load(f)
+
+    existing_keys = {
+        (item["page_content"], item["metadata"].get("source"))
+        for item in existing
+    }
+
+    for doc in chunks:
+        key = (
+            doc.page_content,
+            doc.metadata.get("source")
+        )
+
+        if key not in existing_keys:
+            existing.append({
+                "page_content": doc.page_content,
+                "metadata": doc.metadata
+            })
+            existing_keys.add(key)
+
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(existing, f, ensure_ascii=False, indent=2)
+
+    from app.rag.hybrid_retriever import invalidate_bm25_cache
+    invalidate_bm25_cache()
+
 
 def add_documents(chunks):
     store = get_vectorstore()
-    return store.add_documents(chunks)
+
+    ids = store.add_documents(chunks)
+
+    save_bm25_corpus(chunks)
+
+    return ids
+

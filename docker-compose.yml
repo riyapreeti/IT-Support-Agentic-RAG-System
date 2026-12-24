@@ -1,0 +1,20 @@
+
+services:
+  rag-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: it-support-rag
+
+    ports:
+      - "8080:8080"
+
+    env_file:
+      - .env
+
+    volumes:
+      - ./data:/app/data
+      - ./uploads:/app/uploads
+
+    restart: unless-stopped
