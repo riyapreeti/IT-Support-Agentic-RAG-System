@@ -599,6 +599,22 @@ agent_graph = build_graph()
 # PUBLIC ENTRY POINT
 # --------------------------------------------------
 
+# def ask(question: str):
+
+#     initial_state: AgentState = {
+#         "question": question,
+#         "current_query": question,
+#         "route": "",
+#         "planned_agents": [],
+#         "agent_results": [],
+#         "answer": "",
+#         "source_used": "",
+#         "citations": [],
+#         "retry_count": 0,
+#         "trace": []
+#     }
+
+#     return agent_graph.invoke(initial_state)
 def ask(question: str):
 
     initial_state: AgentState = {
@@ -614,4 +630,13 @@ def ask(question: str):
         "trace": []
     }
 
-    return agent_graph.invoke(initial_state)
+    return agent_graph.invoke(
+        initial_state,
+        config={
+            "run_name": "IT Support Agentic RAG",
+            "tags": ["it-support", "local"],
+            "metadata": {
+                "application": "IT Support Copilot"
+            }
+        }
+    )
